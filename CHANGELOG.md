@@ -22,6 +22,12 @@ tags `vX.Y.Z` of this repository; the image tags follow them (`X.Y.Z`, `X.Y`, `l
   - pin-project-lite 0.2.19 replaces the yanked 0.2.17.
 - **Voice:** livekit-api 0.10.2 with livekit-protocol 0.8.3 (the two move together).
 - tavrn-crypto 0.1.2 (the same code as 0.1.1).
+- **Temporary RustSec exceptions** (owner decision 2026-12-10):
+  - RUSTSEC-2026-0620: curve25519-dalek 4.1.3 via tavrn-crypto; its affected AVX-512 backend is compiled only by a
+    nightly rustc, the node builds on stable. Expires 2027-02-28.
+  - RUSTSEC-2026-0387: crypto-bigint 0.5.5 via tavrn-crypto's OpenMLS provider, renewed to 2027-02-28
+    ([tavrn-crypto#24](https://github.com/just-tavrn/tavrn-crypto/issues/24)).
+  - RUSTSEC-2026-0543: chrono unmaintained (no vulnerability). Expires 2027-03-09 (#146).
 
 - **Security fixes** (0.4.0-rc.15):
   - **Encryption:** tavrn-crypto 0.1.1 with OpenMLS 0.9.2. Removed members can no longer reappear after an external

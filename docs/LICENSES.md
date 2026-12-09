@@ -55,8 +55,13 @@ Advisories: `cargo deny check advisories` reports advisories that are accepted a
 macro crate via `openmls_rust_crypto` → `hpke-rs` → `libcrux`). Temporary, owner-approved exceptions carry an
 expiry date in their `deny.toml` reason, after which the Advisories check fails:
 
-- RUSTSEC-2026-0387 (`crypto-bigint` 0.5.5, tracking
-  [tavrn-crypto#24](https://github.com/just-tavrn/tavrn-crypto/issues/24), expires 2026-12-26).
+- RUSTSEC-2026-0387 (`crypto-bigint` 0.5.5 via `tavrn-crypto`'s OpenMLS provider, tracking
+  [tavrn-crypto#24](https://github.com/just-tavrn/tavrn-crypto/issues/24), expires 2027-02-28; renewed from
+  2026-12-26 by owner decision on 2026-12-10).
+- Owner-approved on 2026-12-10: RUSTSEC-2026-0543 (`chrono` unmaintained, no vulnerability; used by the node
+  and required by `livekit-api`; tracking [#146](https://github.com/just-tavrn/tavrn-node/issues/146); expires 2027-03-09) and RUSTSEC-2026-0620 (`curve25519-dalek` 4.1.3 via
+  `tavrn-crypto`; the affected AVX-512 backend is selected only in nightly builds, the node builds on stable; a
+  `bans` entry keeps the affected 4.2-5.0 releases out; expires 2027-02-28).
 - RUSTSEC-2026-0459 (`libsqlite3-sys` 0.30.1 via `sqlx-sqlite` 0.8.6, SQLite before 3.54 can return uninitialized
   memory for a crafted database/`-wal` pair; SQLite is only the `--dev` and test database, production refuses it;
   tracking [tavrn-node#127](https://github.com/just-tavrn/tavrn-node/issues/127), expires 2027-02-11). `sqlx`
