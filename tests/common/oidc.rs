@@ -294,7 +294,12 @@ async fn token(
         // Algorithm confusion: HMAC keyed with the public modulus.
         let key = &i.published[0];
         let secret = URL_SAFE_NO_PAD.decode(key.jwk["n"].as_str().unwrap()).unwrap();
-        sign(&json!({ "alg": "HS256", "kid": key.kid }), &claims, Algorithm::HS256, &EncodingKey::from_secret(&secret))
+        sign(
+            &json!({ "alg": "HS256", "kid": key.kid }),
+            &claims,
+            Algorithm::HS256,
+            &EncodingKey::from_secret(&secret).unwrap(),
+        )
     } else {
         let kid = i.signing_kid.clone();
         let der = match i.published.iter().find(|k| k.kid == kid) {

@@ -49,8 +49,9 @@ axum = { version = "0.8", features = ["ws", "macros"] }
 base64 = "0.23"
 chrono = { version = "0.4", features = ["serde"] }
 clap = { version = "4", features = ["derive", "env"] }
-# ed25519-dalek stays on 2 together with tavrn-crypto: openmls_rust_crypto and jsonwebtoken still use 2, and 3 would
-# add a second Ed25519 implementation beside the one that verifies device proofs.
+# ed25519-dalek stays on 2 together with tavrn-crypto: openmls_rust_crypto still uses 2, and the node's device proofs
+# are verified with the same implementation as tavrn-crypto's. jsonwebtoken 12 brings 3 for its own EdDSA verifier
+# (SSO ID tokens only); the two never exchange types.
 ed25519-dalek = { version = "2", features = ["pkcs8", "pem"] }
 figment = { version = "0.10", features = ["env", "toml"] }
 # gzip of the embedded web client's assets, once per file (webapp.rs).
@@ -102,17 +103,19 @@ zeroize = { version = "1", features = ["serde"] }
 # side on tungstenite 0.29, so both are in the tree until axum moves; the two never exchange types (rtc.rs converts).
 tokio-tungstenite = "0.30"
 # LiveKit tokens, webhook verification and the room service (voice); HTTP to 127.0.0.1 only, no TLS.
-# livekit-api 0.8.2 does not build against livekit-protocol >= 0.8.1 (new SipInboundTrunkInfo field), so the two
-# move together. livekit-api 0.9 brings reqwest 0.13 next to the node's 0.12; they share hyper and rustls.
-livekit-api = { version = "0.9", default-features = false, features = ["services", "webhooks", "access-token"] }
-livekit-protocol = "0.8"
+# livekit-api builds only against the livekit-protocol release it was published with (0.9.1 fails on 0.8.3: new
+# UpdateStreamRequest/TransferSipParticipantRequest fields), so the two move together: livekit-api 0.10.2 with
+# livekit-protocol 0.8.3. livekit-api brings reqwest 0.13 next to the node's 0.12; they share hyper and rustls.
+livekit-api = { version = "0.10", default-features = false, features = ["services", "webhooks", "access-token"] }
+livekit-protocol = "0.8.3"
 prost = "0.14"
 # Single sign-on (APPLICATIONS.md §8): JWK parsing and RS256/PS256/ES256/EdDSA verification of the identity
 # provider's ID tokens. Only the RustCrypto verifiers are used, called explicitly (never jsonwebtoken's
 # process-global provider, which livekit-token installs HMAC-only). The small OIDC code flow itself is
 # implemented in `oidc.rs` on reqwest (no `openidconnect`/`oauth2` stack).
-# livekit-token still depends on jsonwebtoken 10, so both majors are in the tree; they share nothing.
-jsonwebtoken = { version = "11", default-features = false, features = ["rust_crypto"] }
+# livekit-token still depends on jsonwebtoken 10, so both majors are in the tree; they share nothing. jsonwebtoken 12
+# verifies RSA with rsa 0.10 (RUSTSEC-2023-0071 fixed) and ECDSA with p256/p384 0.14 (crypto-bigint 0.7).
+jsonwebtoken = { version = "12", default-features = false, features = ["rust_crypto"] }
 
 # Web push (protocol PROTOCOL.md §6d): RFC 8291 payload encryption and RFC 8292 VAPID need P-256 ECDH and ES256;
 # the RustCrypto crate is already in the tree (jsonwebtoken), AES-128-GCM and HKDF come from aes-gcm and hkdf.

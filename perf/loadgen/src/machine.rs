@@ -29,13 +29,15 @@ pub const CALIBRATED_CLIENTS: usize = 200;
 /// each, alternating) the catch-up took 60.1-62.4 CPU seconds with 0.9.1 and 58.4-62.8 with 0.9.2 (2026-10-27), a
 /// ratio of 0.98 within the spread of the runs, so the reference stays. tavrn-crypto 0.1.1 kept it as well: measured the
 /// same way (2026-11-11, Intel Xeon Skylake VM, the same node binary) 59.9-61.6 CPU seconds with 0.1.0 (four runs) and
-/// 59.2-62.0 with 0.1.1 (five runs), a ratio of the means of 0.99.
+/// 59.2-62.0 with 0.1.1 (five runs), a ratio of the means of 0.99. tavrn-crypto 0.1.2 is not measured again: its
+/// crate sources are identical to 0.1.1's apart from the version number (`diff -r` of the two crates.io packages,
+/// 2026-12-09), so only its checksum below changed.
 pub const REFERENCE_CATCH_UP_CPU_SECS: f64 = 32.25;
 
 /// The crates that do the catch-up's work, with the `Cargo.lock` checksums the reference was measured with. A new
 /// version (or a git source instead of the registry) can change the work; then measure the reference again.
 pub const CALIBRATED_WITH: [(&str, &str); 3] = [
-    ("tavrn-crypto", "0c07c7ba8ea1873f422687d794e980c2c8e901a4b1915bab8bba3dc5d7bf8536"),
+    ("tavrn-crypto", "81ae0aabee3fa8bbe2754a3ea5619264a7c8fedfa59eb4e6a8d5b37ea0439073"),
     ("openmls", "ce4173f914cbc2dd28d9499f19e92f3e1bfebd9eea1607889924a77ca63d3ffc"),
     ("openmls_rust_crypto", "36bf3fe824ead6e81d22f49a9cd7feffca3494979fac14c1248e19516e3625f1"),
 ];

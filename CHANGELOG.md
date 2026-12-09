@@ -7,6 +7,22 @@ tags `vX.Y.Z` of this repository; the image tags follow them (`X.Y.Z`, `X.Y`, `l
 
 ## Unreleased
 
+- **Security fixes** (dependency updates):
+  - **JSON:** serde_json 1.0.157 ([RUSTSEC-2026-0649](https://rustsec.org/advisories/RUSTSEC-2026-0649),
+    [RUSTSEC-2026-0650](https://rustsec.org/advisories/RUSTSEC-2026-0650),
+    [RUSTSEC-2026-0659](https://rustsec.org/advisories/RUSTSEC-2026-0659)).
+  - **URLs:** url 2.5.9 ([RUSTSEC-2026-0592](https://rustsec.org/advisories/RUSTSEC-2026-0592)).
+  - **E-mail:** lettre 0.11.26 ([RUSTSEC-2026-0560](https://rustsec.org/advisories/RUSTSEC-2026-0560) to
+    [RUSTSEC-2026-0565](https://rustsec.org/advisories/RUSTSEC-2026-0565): STARTTLS response injection, SMTP
+    command injection, misdirected mail for quoted local parts, panics and unbounded replies).
+  - **RSA:** passkeys (webauthn-rs via crypto-glue 0.2.3) and SSO ID tokens (jsonwebtoken 12) verify with the fixed
+    rsa 0.10.0; the RUSTSEC-2023-0071 exception is gone (#128).
+  - **Curve25519:** curve25519-dalek 5.1.0 on the x25519-dalek 3 path
+    ([RUSTSEC-2026-0620](https://rustsec.org/advisories/RUSTSEC-2026-0620)).
+  - pin-project-lite 0.2.19 replaces the yanked 0.2.17.
+- **Voice:** livekit-api 0.10.2 with livekit-protocol 0.8.3 (the two move together).
+- tavrn-crypto 0.1.2 (the same code as 0.1.1).
+
 - **Security fixes** (0.4.0-rc.15):
   - **Encryption:** tavrn-crypto 0.1.1 with OpenMLS 0.9.2. Removed members can no longer reappear after an external
     commit regrows the ratchet tree ([GHSA-94v4-rg25-x625](https://github.com/openmls/openmls/security/advisories/GHSA-94v4-rg25-x625)),
