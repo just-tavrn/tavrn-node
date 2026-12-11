@@ -55,24 +55,30 @@ Advisories: `cargo deny check advisories` reports advisories that are accepted a
 macro crate via `openmls_rust_crypto` → `hpke-rs` → `libcrux`). Temporary, owner-approved exceptions carry an
 expiry date in their `deny.toml` reason, after which the Advisories check fails:
 
-- RUSTSEC-2023-0071 (`rsa`, Marvin timing attack; owner-approved 2026-11-11, tracking
-  [tavrn-node#128](https://github.com/just-tavrn/tavrn-node/issues/128), expires 2027-02-11): 0.9.10 via
-  `jsonwebtoken` 11 and 0.10.0-rc.19 via `crypto-glue` ← `webauthn-rs` 0.6; the fixed 0.10.0 is reachable from
-  neither yet. The node uses RSA only to verify signatures with public keys (SSO ID tokens, RS256 passkey
-  assertions), where the timing side channel on private-key operations does not apply. cargo-deny cannot scope
-  an advisory ignore to one crate version, so the entry covers both paths and expires as a whole.
-- RUSTSEC-2026-0387 (`crypto-bigint` 0.5.5, tracking
-  [tavrn-crypto#24](https://github.com/just-tavrn/tavrn-crypto/issues/24), expires 2026-12-26).
+- RUSTSEC-2026-0387 (`crypto-bigint` 0.5.5 via `tavrn-crypto`'s OpenMLS provider, tracking
+  [tavrn-crypto#24](https://github.com/just-tavrn/tavrn-crypto/issues/24), expires 2027-02-28; renewed from
+  2026-12-26 by owner decision on 2026-12-10).
+- Owner-approved on 2026-12-10: RUSTSEC-2026-0543 (`chrono` unmaintained, no vulnerability; used by the node
+  and required by `livekit-api`; tracking [#146](https://github.com/just-tavrn/tavrn-node/issues/146); expires 2027-03-09) and RUSTSEC-2026-0620 (`curve25519-dalek` 4.1.3 via
+  `tavrn-crypto`; the affected AVX-512 backend is selected only in nightly builds, the node builds on stable; a
+  `bans` entry keeps the affected 4.2-5.0 releases out; expires 2027-02-28).
 - RUSTSEC-2026-0459 (`libsqlite3-sys` 0.30.1 via `sqlx-sqlite` 0.8.6, SQLite before 3.54 can return uninitialized
   memory for a crafted database/`-wal` pair; SQLite is only the `--dev` and test database, production refuses it;
-  tracking [tavrn-node#127](https://github.com/just-tavrn/tavrn-node/issues/127), until an `sqlx` release allows
-  `libsqlite3-sys` 0.39, expires 2027-02-11).
+  tracking [tavrn-node#127](https://github.com/just-tavrn/tavrn-node/issues/127), expires 2027-02-11). `sqlx`
+  0.9.1 allows the fixed `libsqlite3-sys` 0.39/0.40, but needs Rust 1.94 and an audit of every dynamically built
+  SQL string (`SqlSafeStr`), so the move is its own change.
+
+RUSTSEC-2023-0071 (`rsa`, Marvin timing attack) no longer applies to the build: `crypto-glue` 0.2.3 (via
+`webauthn-rs` 0.6) and `jsonwebtoken` 12 use the fixed `rsa` 0.10.0, so `deny.toml` has no exception for it any
+more ([tavrn-node#128](https://github.com/just-tavrn/tavrn-node/issues/128)).
 
 `cargo audit` scans every entry of `Cargo.lock` rather than the build graph and additionally reports
-RUSTSEC-2026-0330 and RUSTSEC-2026-0331 (`libcrux-kem` 0.0.9). That crate is a lockfile entry only and is never
-compiled: `hpke-rs` 0.7 declares its libcrux backend as an optional dependency named by a weak feature, which
+RUSTSEC-2023-0071 for `rsa` 0.9.10, a lockfile entry of `sqlx-mysql` 0.8 that is never compiled (the node enables
+only the postgres and sqlite drivers; `cargo tree --target all -i rsa@0.9.10` prints nothing), and
+RUSTSEC-2026-0330 and RUSTSEC-2026-0331 (`libcrux-kem` 0.0.9). `libcrux-kem`, too, is a lockfile entry only and is
+never compiled: `hpke-rs` 0.7 declares its libcrux backend as an optional dependency named by a weak feature, which
 Cargo records in the lockfile, but nothing enables it (`cargo tree --target all -i libcrux-kem` prints nothing;
-`cargo deny` does not see it). `.cargo/audit.toml` ignores both, with the same reasoning, until a released
+`cargo deny` does not see it). `.cargo/audit.toml` ignores the `libcrux-kem` pair, with the same reasoning, until a released
 `openmls_rust_crypto` accepts `hpke-rs` 0.8 (which brings the fixed `libcrux-kem` 0.0.10).
 
 ## 3. Direct dependencies
@@ -82,49 +88,49 @@ Cargo records in the lockfile, but nothing enables it (`cargo tree --target all 
 | Crate | Version | License | Kind |
 |---|---|---|---|
 | `aes-gcm` | 0.11.1 | Apache-2.0 OR MIT | runtime |
-| `anyhow` | 1.0.104 | MIT OR Apache-2.0 | runtime |
+| `anyhow` | 1.0.105 | MIT OR Apache-2.0 | runtime |
 | `argon2` | 0.5.3 | MIT OR Apache-2.0 | runtime |
 | `axum` | 0.8.9 | MIT | runtime |
 | `base64` | 0.23.1 | MIT OR Apache-2.0 | runtime |
 | `chrono` | 0.4.45 | MIT OR Apache-2.0 | runtime |
-| `clap` | 4.6.7 | MIT OR Apache-2.0 | runtime |
+| `clap` | 4.6.10 | MIT OR Apache-2.0 | runtime |
 | `ed25519-dalek` | 2.2.0 | BSD-3-Clause | runtime |
 | `figment` | 0.10.19 | MIT OR Apache-2.0 | runtime, dev |
 | `futures` | 0.3.34 | MIT OR Apache-2.0 | runtime |
 | `hkdf` | 0.13.0 | MIT OR Apache-2.0 | runtime |
 | `hmac` | 0.13.0 | MIT OR Apache-2.0 | runtime |
-| `image-webp` | 0.2.4 | MIT OR Apache-2.0 | runtime |
-| `ipnet` | 2.12.2 | MIT OR Apache-2.0 | runtime |
-| `jsonwebtoken` | 11.1.0 | MIT | runtime |
-| `lettre` | 0.11.23 | MIT | runtime |
-| `livekit-api` | 0.8.2 | Apache-2.0 | runtime |
-| `livekit-protocol` | 0.8.0 | Apache-2.0 | runtime |
+| `image-webp` | 0.2.5 | MIT OR Apache-2.0 | runtime |
+| `ipnet` | 2.12.3 | MIT OR Apache-2.0 | runtime |
+| `jsonwebtoken` | 12.0.0 | MIT | runtime |
+| `lettre` | 0.11.26 | MIT | runtime |
+| `livekit-api` | 0.10.2 | Apache-2.0 | runtime |
+| `livekit-protocol` | 0.8.3 | Apache-2.0 | runtime |
 | `log` | 0.4.35 | MIT OR Apache-2.0 | runtime |
 | `mime_guess` | 2.0.5 | MIT | runtime |
-| `nix` | 0.31.3 | MIT | runtime (unix) |
-| `rand` | 0.10.3 | MIT OR Apache-2.0 | runtime |
+| `nix` | 0.31.4 | MIT | runtime (unix) |
+| `rand` | 0.10.5 | MIT OR Apache-2.0 | runtime |
 | `reqwest` | 0.12.28 | MIT OR Apache-2.0 | runtime |
-| `rust-embed` | 8.13.0 | MIT | runtime |
-| `serde` | 1.0.229 | MIT OR Apache-2.0 | runtime |
-| `serde_json` | 1.0.151 | MIT OR Apache-2.0 | runtime |
-| `sha2` | 0.11.0 | MIT OR Apache-2.0 | runtime |
+| `rust-embed` | 8.14.0 | MIT | runtime |
+| `serde` | 1.0.230 | MIT OR Apache-2.0 | runtime |
+| `serde_json` | 1.0.157 | MIT OR Apache-2.0 | runtime |
+| `sha2` | 0.11.3 | MIT OR Apache-2.0 | runtime |
 | `sqlx` | 0.8.6 | MIT OR Apache-2.0 | runtime |
 | `subtle` | 2.6.1 | BSD-3-Clause | runtime |
-| `tavrn-crypto` | 0.1.1 | MPL-2.0 | runtime ([crates.io](https://crates.io/crates/tavrn-crypto), [tavrn-crypto](https://github.com/just-tavrn/tavrn-crypto)) |
+| `tavrn-crypto` | 0.1.2 | MPL-2.0 | runtime ([crates.io](https://crates.io/crates/tavrn-crypto), [tavrn-crypto](https://github.com/just-tavrn/tavrn-crypto)) |
 | `thiserror` | 2.0.21 | MIT OR Apache-2.0 | runtime |
-| `tokio` | 1.53.2 | MIT | runtime |
-| `tokio-tungstenite` | 0.29.0 | MIT | runtime |
+| `tokio` | 1.54.1 | MIT | runtime |
+| `tokio-tungstenite` | 0.30.0 | MIT | runtime |
 | `totp-rs` | 6.0.0 | MIT | runtime |
 | `tower-http` | 0.7.1 | MIT | runtime |
 | `tracing` | 0.1.44 | MIT | runtime |
 | `tracing-subscriber` | 0.3.23 | MIT | runtime |
 | `ulid` | 3.0.0 | MIT | runtime |
-| `unicode-normalization` | 0.1.25 | MIT OR Apache-2.0 | runtime |
+| `unicode-normalization` | 0.1.26 | MIT OR Apache-2.0 | runtime |
 | `utoipa` | 5.5.0 | MIT OR Apache-2.0 | runtime |
 | `webauthn-rs` | 0.6.2 | MPL-2.0 | runtime |
-| `zeroize` | 1.9.1 | Apache-2.0 OR MIT | runtime |
+| `zeroize` | 1.9.2 | Apache-2.0 OR MIT | runtime |
 | `http-body-util` | 0.1.5 | MIT | dev |
-| `openssl` (vendored: `openssl-src`, OpenSSL 3, Apache-2.0) | 0.10.81 | Apache-2.0 | dev |
+| `openssl` (vendored: `openssl-src`, OpenSSL 3, Apache-2.0) | 0.10.82 | Apache-2.0 | dev |
 | `tempfile` | 3.27.0 | MIT OR Apache-2.0 | dev |
 | `tower` | 0.5.3 | MIT | dev |
 | `webauthn-authenticator-rs` | 0.6.2 | MPL-2.0 | dev |

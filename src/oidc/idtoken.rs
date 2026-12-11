@@ -80,7 +80,7 @@ pub fn parse_jwks(doc: &Value) -> Vec<Jwk> {
             keys.iter()
                 .take(100)
                 .filter_map(|k| serde_json::from_value::<Jwk>(k.clone()).ok())
-                // jsonwebtoken 11 also parses unknown key types (`Other`); such a key can never verify, drop it.
+                // jsonwebtoken also parses unknown key types (`Other`); such a key can never verify, drop it.
                 .filter(|k| !matches!(k.algorithm, AlgorithmParameters::Other(_)))
                 .collect()
         })
@@ -336,7 +336,7 @@ mod tests {
             json!({ "alg": "HS256", "kid": "r1" }),
             &claims(),
             Algorithm::HS256,
-            &EncodingKey::from_secret(&secret),
+            &EncodingKey::from_secret(&secret).unwrap(),
         );
         assert_eq!(verify(&hs, &set, &expected()), Err(TokenError::Invalid("alg")));
         let only_es = Expected { algorithms: &[Algorithm::ES256], ..expected() };

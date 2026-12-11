@@ -724,7 +724,10 @@ async fn only_instances_can_mark_a_request_as_relayed(cache: Arc<dyn Cache>) {
     let other_path = tavrn_node::cache::relay::header_value(&b.node.state.cluster, "POST", "/api/v1/other");
     let stale = tavrn_node::cache::relay::header_value_at(&b.node.state.cluster, "POST", &path, 1_000);
     let mut tampered = tavrn_node::cache::relay::header_value(&b.node.state.cluster, "POST", &path);
-    tampered.replace_range(tampered.len() - 2.., "AA");
+    // Change the MAC's last two characters; a genuine value can already end in "AA" (about 1 in 1000), so pick a
+    // replacement that always differs.
+    let swap = if tampered.ends_with("AA") { "BB" } else { "AA" };
+    tampered.replace_range(tampered.len() - 2.., swap);
     for forged in ["i0".to_string(), "i1".to_string(), other_path, stale, tampered] {
         let (st, j) = post(vec![(relay, forged.clone())]).await;
         assert_eq!(st, StatusCode::OK, "{forged}: {j}");

@@ -1179,7 +1179,9 @@ mod srv_tls {
         (b.build(), k)
     }
 
-    /// A TLS server on 127.0.0.1 presenting `cert`; records the SNI of every handshake and answers `{}`.
+    /// A TLS server on 127.0.0.1 presenting `cert`; records the SNI of every ClientHello and answers `{}`. One handshake
+    /// can carry two ClientHellos: OpenSSL answers a key share it does not prefer (rustls >= 0.23.48 with ring offers
+    /// P-384 first) with a HelloRetryRequest.
     pub fn server(cert: Pair) -> (u16, Arc<Mutex<Vec<String>>>) {
         let sni = Arc::new(Mutex::new(Vec::new()));
         let mut acc = SslAcceptor::mozilla_intermediate_v5(SslMethod::tls()).unwrap();
@@ -1238,7 +1240,9 @@ async fn the_srv_target_is_greeted_with_the_identity_domain_as_tls_server_name()
     // `srv.test` itself does not resolve (no HTTPS server): the SRV record is consulted.
     let err = c.get_well_known("srv.test").await.unwrap_err();
     assert!(matches!(err, FetchError::Unreachable(_)), "a certificate the node does not trust: {err:?}");
-    assert_eq!(*sni.lock().unwrap(), vec!["srv.test".to_string()], "SNI is the identity domain, never the target");
+    let sni = sni.lock().unwrap();
+    assert!(!sni.is_empty(), "the target was greeted");
+    assert!(sni.iter().all(|name| name == "srv.test"), "SNI is the identity domain, never the target: {sni:?}");
 }
 
 /// The request the node builds for an SRV target (`srv_url` on the identity domain, the target's address pinned with

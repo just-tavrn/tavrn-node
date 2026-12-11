@@ -4,8 +4,11 @@
 
 [advisories]
 ignore = [
-    # rsa (Marvin timing attack, no fixed release): the same accepted entry as in deny.toml. RSA is used only
-    # to verify ID-token signatures of SSO providers with their public keys.
+    # rsa 0.9.10 (Marvin timing attack) is a Cargo.lock entry only, never compiled: sqlx 0.8 records its
+    # optional `sqlx-mysql` driver (rsa ^0.9) in the lockfile, but the node enables only postgres and sqlite.
+    # Proof: `cargo tree --target all -i rsa@0.9.10` prints nothing, and cargo deny does not see it (deny.toml
+    # has no entry). The compiled rsa is 0.10.0 (webauthn-rs via crypto-glue, jsonwebtoken 12). Drop this entry
+    # with the move to sqlx 0.9 (tavrn-node#127), whose sqlx-mysql no longer depends on rsa 0.9.
     "RUSTSEC-2023-0071",
     # libcrux-kem 0.0.9 (panics on short hybrid keys / short seeds) is a Cargo.lock entry only, never
     # compiled: hpke-rs 0.7 (via tavrn-crypto -> openmls_rust_crypto) declares its libcrux backend as an
